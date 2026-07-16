@@ -1,0 +1,22 @@
+--- src/com/android/launcher3/notification/NotificationListener.java
++++ src/com/android/launcher3/notification/NotificationListener.java
+@@ -338,10 +338,15 @@
+             }
+         }
+
+-        CharSequence title = notification.extras.getCharSequence(Notification.EXTRA_TITLE);
+-        CharSequence text = notification.extras.getCharSequence(Notification.EXTRA_TEXT);
+-        boolean missingTitleAndText = TextUtils.isEmpty(title) && TextUtils.isEmpty(text);
+-        boolean isGroupHeader = (notification.flags & Notification.FLAG_GROUP_SUMMARY) != 0;
+-        return !isGroupHeader && !missingTitleAndText;
++        try {
++            CharSequence title = notification.extras.getCharSequence(Notification.EXTRA_TITLE);
++            CharSequence text = notification.extras.getCharSequence(Notification.EXTRA_TEXT);
++            boolean missingTitleAndText = TextUtils.isEmpty(title) && TextUtils.isEmpty(text);
++            boolean isGroupHeader = (notification.flags & Notification.FLAG_GROUP_SUMMARY) != 0;
++            return !isGroupHeader && !missingTitleAndText;
++        } catch (Exception e) {
++            Log.e(TAG, "Error processing notification", e);
++            return false;
++        }
+     }
