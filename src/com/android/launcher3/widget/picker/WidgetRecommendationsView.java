@@ -358,8 +358,9 @@ public final class WidgetRecommendationsView extends PagedView<PageIndicatorDots
         List<WidgetItem> filteredRecommendedWidgets = recommendedWidgets;
         // Show only those widgets that were displayed when user first opened the picker.
         if (!mDisplayedWidgets.isEmpty()) {
+            Set<ComponentName> displayedWidgetsSet = new HashSet<>(mDisplayedWidgets);
             filteredRecommendedWidgets = recommendedWidgets.stream().filter(
-                    w -> mDisplayedWidgets.contains(w.componentName)).collect(Collectors.toList());
+                    w -> displayedWidgetsSet.contains(w.componentName)).collect(Collectors.toList());
         }
         Context context = getContext();
         LayoutInflater inflater = LayoutInflater.from(context);
