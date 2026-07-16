@@ -119,15 +119,19 @@ class InMemoryWidgetSearchAlgorithm @Inject constructor(
 
         for (queryWord in queryWords) {
             var wordScore = 0
+            val wordCache = mutableMapOf<String, Int>()
 
             for (targetWord in wordsInTarget) {
-                wordScore = wordScore.coerceAtLeast(
-                    calculateSingleWordScore(
+                var score = wordCache[targetWord]
+                if (score == null) {
+                    score = calculateSingleWordScore(
                         queryWord,
                         targetWord,
                         matchType
                     )
-                )
+                    wordCache[targetWord] = score
+                }
+                wordScore = wordScore.coerceAtLeast(score)
             }
             totalScore += wordScore
         }
