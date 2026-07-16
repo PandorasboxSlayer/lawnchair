@@ -74,7 +74,7 @@ constructor(
                 }
 
         val selected: MutableList<PickableWidget> = mutableListOf()
-        val usedAppIds: MutableSet<String> = mutableSetOf()
+        val usedAppIds: MutableSet<String> = hashSetOf()
 
         val sizesToPick =
             WidgetPreviewContainerSize.pickTemplateForFeaturedWidgets(
