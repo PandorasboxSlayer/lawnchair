@@ -93,4 +93,31 @@ public class FileLogTest {
         // Old logs have been truncated
         assertFalse(writer.toString().contains("hoolalala"));
     }
+
+    @Test
+    public void testErrorWritingLogs() throws Exception {
+        if (!FileLog.ENABLED) {
+            return;
+        }
+
+        Calendar cal = Calendar.getInstance();
+        String fileName = "log-" + (cal.get(Calendar.DAY_OF_YEAR) % FileLog.LOG_DAYS);
+        File logFile = new File(mTempDir, fileName);
+        // Make it a directory so FileWriter fails, triggering the exception path
+        assertTrue(logFile.mkdir());
+
+        FileLog.print("Testing", "this should throw");
+        StringWriter writer = new StringWriter();
+        assertTrue(FileLog.flushAll(new PrintWriter(writer)));
+
+        // Output should not contain the log because of the write error
+        assertFalse(writer.toString().contains("this should throw"));
+
+        // Now remove directory and try again to verify recovery
+        assertTrue(logFile.delete());
+        FileLog.print("Testing", "this should succeed");
+        writer = new StringWriter();
+        assertTrue(FileLog.flushAll(new PrintWriter(writer)));
+        assertTrue(writer.toString().contains("this should succeed"));
+    }
 }
