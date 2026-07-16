@@ -244,30 +244,25 @@ public class ModelWriter {
         ModelVerifier verifier = new ModelVerifier();
         enqueueDeleteRunnable(newModelTask(() -> {
             try (SQLiteTransaction t = mModel.getModelDbController().newTransaction()) {
-                // First pass to temporary ids to avoid collisions in cycles.
+                StringBuilder sql = new StringBuilder()
+                        .append("UPDATE ").append(Favorites.TABLE_NAME)
+                        .append(" SET ").append(Favorites.SCREEN).append(" = CASE ").append(Favorites.SCREEN).append(" ");
+
+                ArrayList<String> screenIds = new ArrayList<>();
                 for (int i = 0; i < screenIdMap.size(); i++) {
                     int fromScreenId = screenIdMap.keyAt(i);
-                    int tempScreenId = Integer.MIN_VALUE + i;
-                    ContentValues tempValues = new ContentValues();
-                    tempValues.put(Favorites.SCREEN, tempScreenId);
-                    mModel.getModelDbController().update(
-                            tempValues,
-                            Favorites.CONTAINER + "=" + Favorites.CONTAINER_DESKTOP + " AND "
-                                    + Favorites.SCREEN + "=" + fromScreenId,
-                            null);
-                }
-                // Second pass to final ids.
-                for (int i = 0; i < screenIdMap.size(); i++) {
                     int toScreenId = screenIdMap.valueAt(i);
-                    int tempScreenId = Integer.MIN_VALUE + i;
-                    ContentValues finalValues = new ContentValues();
-                    finalValues.put(Favorites.SCREEN, toScreenId);
-                    mModel.getModelDbController().update(
-                            finalValues,
-                            Favorites.CONTAINER + "=" + Favorites.CONTAINER_DESKTOP + " AND "
-                                    + Favorites.SCREEN + "=" + tempScreenId,
-                            null);
+                    sql.append("WHEN ").append(fromScreenId).append(" THEN ").append(toScreenId).append(" ");
+                    screenIds.add(String.valueOf(fromScreenId));
                 }
+
+                sql.append("ELSE ").append(Favorites.SCREEN).append(" END, ")
+                   .append(Favorites.MODIFIED).append(" = ").append(System.currentTimeMillis())
+                   .append(" WHERE ").append(Favorites.CONTAINER).append(" = ").append(Favorites.CONTAINER_DESKTOP)
+                   .append(" AND ").append(Favorites.SCREEN).append(" IN (")
+                   .append(TextUtils.join(", ", screenIds)).append(")");
+
+                mModel.getModelDbController().getDb().execSQL(sql.toString());
                 t.commit();
             } catch (Exception e) {
                 Log.e(TAG, "Failed to remap workspace screens", e);
