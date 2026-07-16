@@ -71,7 +71,7 @@ class WidgetAddFlowHandlerTest {
         flowHandler.startBindFlow(launcher, appWidgetInfo.appWidgetId, appWidgetInfo, requestCode)
         verify(launcher).setWaitingForResult(any())
         verify(appWidgetHolder)
-            .startBindFlow(launcher, appWidgetInfo.appWidgetId, providerInfo, requestCode)
+            .startBindFlow(launcher, appWidgetInfo.appWidgetId, providerInfo, requestCode, any())
     }
 
     @Test
