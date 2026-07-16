@@ -16,8 +16,6 @@
 
 package com.android.quickstep;
 
-import static android.view.Surface.ROTATION_0;
-
 import static com.android.quickstep.views.OverviewActionsView.DISABLED_NO_THUMBNAIL;
 import static com.android.quickstep.views.OverviewActionsView.DISABLED_ROTATED;
 
@@ -163,16 +161,9 @@ public final class TaskOverlayFactoryGo extends TaskOverlayFactory {
             int taskId = task.key.id;
             mFactoryContentRequester.requestAssistContent(taskId, this::onAssistContentReceived);
 
-            RecentsOrientedState orientedState = mTaskContainer.getTaskView().getOrientedState();
-            boolean isInLandscape = orientedState.getDisplayRotation() != ROTATION_0;
-
-            // show tooltips in portrait mode only
-            // TODO: remove If check once b/183714277 is fixed
-            if (!isInLandscape) {
-                new Handler().post(() -> {
-                    showTooltipsIfUnseen();
-                });
-            }
+            new Handler().post(() -> {
+                showTooltipsIfUnseen();
+            });
         }
 
         /** Provide Assist Content to the overlay. */
