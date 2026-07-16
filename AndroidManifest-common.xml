@@ -75,11 +75,9 @@
     <uses-permission android:name="${applicationId}.permission.GRID_CONTROL" />
 
     <application
-        android:backupAgent="com.android.launcher3.LauncherBackupAgent"
         android:name="app.lawnchair.LawnchairApp"
-        android:fullBackupOnly="true"
-        android:backupInForeground="true"
-        android:fullBackupContent="@xml/backupscheme"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:hardwareAccelerated="true"
         android:icon="@drawable/ic_launcher_home"
         android:label="@string/derived_app_name"
@@ -87,6 +85,14 @@
         android:restoreAnyVersion="true"
         android:supportsRtl="true"
         tools:replace="android:label">
+
+        <!-- Prevent Google from indexing the app's internal content -->
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
 
         <!-- Intent received when a session is committed -->
         <receiver
