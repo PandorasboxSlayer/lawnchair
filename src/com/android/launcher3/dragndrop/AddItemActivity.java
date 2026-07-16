@@ -364,7 +364,7 @@ public class AddItemActivity extends BaseActivity
 
         // request bind widget
         mAppWidgetHolder.startBindFlow(this, mPendingBindWidgetId,
-                mRequest.getAppWidgetProviderInfo(this), REQUEST_BIND_APPWIDGET);
+                mRequest.getAppWidgetProviderInfo(this), REQUEST_BIND_APPWIDGET, mWidgetOptions);
     }
 
     private void acceptWidget(int widgetId) {
