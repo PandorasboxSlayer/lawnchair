@@ -2246,7 +2246,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             if (dropTargetLayout != null && !d.cancelled) {
                 // Move internally
                 boolean hasMovedLayouts = (getParentCellLayoutForView(cell) != dropTargetLayout);
-                boolean hasMovedIntoHotseat = mLauncher.isHotseatLayout(dropTargetLayout);
+                boolean hasMovedIntoHotseat = dropTargetLayout != null && dropTargetLayout == mLauncher.getHotseat();
                 int container = hasMovedIntoHotseat ? CONTAINER_HOTSEAT : CONTAINER_DESKTOP;
                 int screenId = (mTargetCell[0] < 0) ?
                         mDragInfo.screenId : getCellLayoutId(dropTargetLayout);
@@ -2475,7 +2475,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
     public void onNoCellFound(
             View dropTargetLayout, ItemInfo itemInfo, @Nullable InstanceId logInstanceId) {
-        int strId = mLauncher.isHotseatLayout(dropTargetLayout)
+        int strId = dropTargetLayout != null && dropTargetLayout == mLauncher.getHotseat()
                 ? R.string.hotseat_out_of_space : R.string.out_of_space;
         Toast.makeText(mLauncher, mLauncher.getString(strId), Toast.LENGTH_SHORT).show();
         StatsLogManager.StatsLogger logger = mStatsLogManager.logger().withItemInfo(itemInfo);
@@ -2660,7 +2660,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      * @param xy     the point location in workspace co-ordinate space
      */
     private void mapPointFromDropLayout(CellLayout layout, float[] xy) {
-        if (mLauncher.isHotseatLayout(layout)) {
+        if (layout != null && layout == mLauncher.getHotseat()) {
             mLauncher.getDragLayer().getDescendantCoordRelativeToSelf(this, xy, true);
             mLauncher.getDragLayer().mapCoordInSelfToDescendant(layout, xy);
         } else {
@@ -2691,7 +2691,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
 
         final View child = (mDragInfo == null) ? null : mDragInfo.cell;
         if (setDropLayoutForDragObject(d, mDragViewVisualCenter[0], mDragViewVisualCenter[1])) {
-            if (mDragTargetLayout == null || mLauncher.isHotseatLayout(mDragTargetLayout)) {
+            if (mDragTargetLayout == null || (mDragTargetLayout != null && mDragTargetLayout == mLauncher.getHotseat())) {
                 mSpringLoadedDragController.cancel();
             } else {
                 mSpringLoadedDragController.setAlarm(mDragTargetLayout);
@@ -3007,7 +3007,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
      * to add an item to one of the workspace screens.
      */
     private void onDropExternal(final int[] touchXY, final CellLayout cellLayout, DragObject d) {
-        final int container = mLauncher.isHotseatLayout(cellLayout)
+        final int container = cellLayout != null && cellLayout == mLauncher.getHotseat()
                 ? CONTAINER_HOTSEAT
                 : CONTAINER_DESKTOP;
         if (d.dragInfo instanceof PendingAddShortcutInfo) {
@@ -3027,7 +3027,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
             spanY = mDragInfo.spanY;
         }
         final int screenId = getCellLayoutId(cellLayout);
-        if (!mLauncher.isHotseatLayout(cellLayout)
+        if (!(cellLayout != null && cellLayout == mLauncher.getHotseat())
                 && screenId != getScreenIdForPageIndex(mCurrentPage)
                 && !mLauncher.isInState(SPRING_LOADED)
                 && !mLauncher.isInState(EDIT_MODE)) {
@@ -3793,7 +3793,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         if (parent != null
                 && parent.getParent() instanceof CellLayout cl
                 && view.getLayoutParams() instanceof CellLayoutLayoutParams lp) {
-            int container = mLauncher.isHotseatLayout(cl) ? CONTAINER_HOTSEAT : CONTAINER_DESKTOP;
+            int container = cl != null && cl == mLauncher.getHotseat() ? CONTAINER_HOTSEAT : CONTAINER_DESKTOP;
             CellPos pos = getCellPosMapper().mapPresenterToModel(
                     lp.getCellX(), lp.getCellY(), getCellLayoutId(cl), container);
             return new CellInfo(view,
