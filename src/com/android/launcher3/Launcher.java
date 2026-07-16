@@ -2149,11 +2149,6 @@ public class Launcher extends StatefulActivity<LauncherState>
         return result;
     }
 
-    boolean isHotseatLayout(View layout) {
-        // TODO: Remove this method
-        return mHotseat != null && (layout == mHotseat);
-    }
-
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
