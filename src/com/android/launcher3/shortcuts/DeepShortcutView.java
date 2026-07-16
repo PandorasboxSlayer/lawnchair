@@ -155,10 +155,9 @@ public class DeepShortcutView extends FrameLayout implements BubbleTextHolder {
                 && mBubbleText.getPaint().measureText(longLabel.toString()) <= availableWidth;
         mBubbleText.setText(usingLongLabel ? longLabel : mDetail.getShortLabel());
 
-        // TODO: Add the click handler to this view directly and not the child view.
-        mBubbleText.setOnClickListener(container.getItemClickListener());
-        mBubbleText.setOnLongClickListener(container.getItemDragHandler());
-        mBubbleText.setOnTouchListener(container.getItemDragHandler());
+        setOnClickListener(container.getItemClickListener());
+        setOnLongClickListener(container.getItemDragHandler());
+        setOnTouchListener(container.getItemDragHandler());
     }
 
     /**
