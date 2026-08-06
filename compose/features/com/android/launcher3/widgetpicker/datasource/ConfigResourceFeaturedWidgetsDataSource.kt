@@ -62,9 +62,12 @@ constructor(
                 // pick only one of user profiles
                 .distinctBy { Pair(it.id.packageName, it.id.category) }
                 .flatMap { it.widgets }
-                .filter {
-                    eligiblePackages.isEmpty() ||
-                        eligiblePackages.contains(it.id.componentName.packageName)
+                .let { widgets ->
+                    if (eligiblePackages.isEmpty()) {
+                        widgets
+                    } else {
+                        widgets.filter { eligiblePackages.contains(it.id.componentName.packageName) }
+                    }
                 }
                 .groupBy {
                     WidgetPreviewContainerSize(
