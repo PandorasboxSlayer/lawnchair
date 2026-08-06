@@ -22,6 +22,7 @@ import static com.android.launcher3.util.Executors.MODEL_EXECUTOR;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.sqlite.SQLiteStatement;
 import android.text.TextUtils;
 import android.util.Log;
 import android.util.SparseIntArray;
@@ -244,29 +245,28 @@ public class ModelWriter {
         ModelVerifier verifier = new ModelVerifier();
         enqueueDeleteRunnable(newModelTask(() -> {
             try (SQLiteTransaction t = mModel.getModelDbController().newTransaction()) {
-                // First pass to temporary ids to avoid collisions in cycles.
-                for (int i = 0; i < screenIdMap.size(); i++) {
-                    int fromScreenId = screenIdMap.keyAt(i);
-                    int tempScreenId = Integer.MIN_VALUE + i;
-                    ContentValues tempValues = new ContentValues();
-                    tempValues.put(Favorites.SCREEN, tempScreenId);
-                    mModel.getModelDbController().update(
-                            tempValues,
-                            Favorites.CONTAINER + "=" + Favorites.CONTAINER_DESKTOP + " AND "
-                                    + Favorites.SCREEN + "=" + fromScreenId,
-                            null);
-                }
-                // Second pass to final ids.
-                for (int i = 0; i < screenIdMap.size(); i++) {
-                    int toScreenId = screenIdMap.valueAt(i);
-                    int tempScreenId = Integer.MIN_VALUE + i;
-                    ContentValues finalValues = new ContentValues();
-                    finalValues.put(Favorites.SCREEN, toScreenId);
-                    mModel.getModelDbController().update(
-                            finalValues,
-                            Favorites.CONTAINER + "=" + Favorites.CONTAINER_DESKTOP + " AND "
-                                    + Favorites.SCREEN + "=" + tempScreenId,
-                            null);
+                String updateSql = "UPDATE " + Favorites.TABLE_NAME + " SET " + Favorites.SCREEN + " = ?, "
+                        + Favorites.MODIFIED + " = ? WHERE " + Favorites.CONTAINER + " = "
+                        + Favorites.CONTAINER_DESKTOP + " AND " + Favorites.SCREEN + " = ?";
+                try (SQLiteStatement statement = t.getDb().compileStatement(updateSql)) {
+                    // First pass to temporary ids to avoid collisions in cycles.
+                    for (int i = 0; i < screenIdMap.size(); i++) {
+                        int fromScreenId = screenIdMap.keyAt(i);
+                        int tempScreenId = Integer.MIN_VALUE + i;
+                        statement.bindLong(1, tempScreenId);
+                        statement.bindLong(2, System.currentTimeMillis());
+                        statement.bindLong(3, fromScreenId);
+                        statement.executeUpdateDelete();
+                    }
+                    // Second pass to final ids.
+                    for (int i = 0; i < screenIdMap.size(); i++) {
+                        int toScreenId = screenIdMap.valueAt(i);
+                        int tempScreenId = Integer.MIN_VALUE + i;
+                        statement.bindLong(1, toScreenId);
+                        statement.bindLong(2, System.currentTimeMillis());
+                        statement.bindLong(3, tempScreenId);
+                        statement.executeUpdateDelete();
+                    }
                 }
                 t.commit();
             } catch (Exception e) {
