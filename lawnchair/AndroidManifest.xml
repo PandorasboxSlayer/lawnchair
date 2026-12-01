@@ -47,6 +47,10 @@
     <uses-sdk tools:overrideLibrary="com.kieronquinn.app.smartspacer.sdk" />
 
     <permission
+        android:name="app.lawnchair.permission.APPLY_ICONS"
+        android:protectionLevel="normal" />
+
+    <permission
         android:name="${packageName}.permission.READ_SETTINGS"
         tools:node="remove" />
     <permission
@@ -113,6 +117,7 @@
         <activity
             android:name="app.lawnchair.ui.ApplyIconPackActivity"
             android:exported="true"
+            android:permission="app.lawnchair.permission.APPLY_ICONS"
             android:theme="@style/Theme.Transparent">
             <intent-filter>
                 <action android:name="app.lawnchair.APPLY_ICONS" />

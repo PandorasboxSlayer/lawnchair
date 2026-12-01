@@ -1,0 +1,5 @@
+🎯 **What:** The `ApplyIconPackActivity` was exported without any permission requirement, allowing any app to launch this activity via the `app.lawnchair.APPLY_ICONS` action.
+
+⚠️ **Risk:** Any malicious or unauthorized app could potentially trigger this activity and attempt to change the launcher's icon pack without user consent or validation, potentially causing unwanted behavior or phishing scenarios.
+
+🛡️ **Solution:** Added a custom permission `app.lawnchair.permission.APPLY_ICONS` with a `normal` protection level. The `ApplyIconPackActivity` now requires this permission, ensuring that only apps granted this permission (or the launcher itself) can invoke the intent action.
